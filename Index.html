@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FinderOS - Kios Sentuh Pencari Lorong Barang</title>
+
+    <!-- Google Fonts & Material Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/icon?family=Material+Icons+Round"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <!-- KIOSK SYSTEM CONTAINER -->
+    <div class="kiosk-canvas">
+      <!-- ATTRACT SCREEN (Touch Loop) -->
+      <div class="attract-screen" id="attract-loop">
+        <div class="attract-logo-box">
+          <span class="material-icons-round text-5xl">travel_explore</span>
+        </div>
+        <h2>Selamat Datang di Megamart</h2>
+        <p>Butuh bantuan mencari barang? Silakan sentuh layar di bawah ini.</p>
+        <div class="tap-to-start-btn">
+          <span class="material-icons-round">touch_app</span> Mulai Pencarian
+          Barang
+        </div>
+      </div>
+
+      <!-- HEADER INTERFACE -->
+      <header class="kiosk-header">
+        <div class="brand-logo">
+          <div class="brand-icon">
+            <span class="material-icons-round">travel_explore</span>
+          </div>
+          <div class="brand-text">
+            <h1>Finder<span>OS</span></h1>
+            <p>Megamart Self-Service Map Directory</p>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 12px">
+          <!-- Open Scanner Button -->
+          <button
+            onclick="openCameraScanner()"
+            style="
+              background-color: var(--color-teal);
+              color: white;
+              border: none;
+              font-weight: 800;
+              font-size: 0.8rem;
+              padding: 12px 20px;
+              border-radius: 9999px;
+              cursor: pointer;
+              display: flex;
+              align-items: center;
+              gap: 8px;
+            "
+          >
+            <span class="material-icons-round text-sm">photo_camera</span> Scan
+            Gambar/Barcode
+          </button>
+          <button
+            onclick="resetToAttractScreen()"
+            style="
+              background-color: var(--color-dark);
+              color: white;
+              border: none;
+              font-weight: 800;
+              font-size: 0.8rem;
+              padding: 12px 20px;
+              border-radius: 9999px;
+              cursor: pointer;
+            "
+          >
+            Kembali Ke Awal
+          </button>
+        </div>
+      </header>
+
+      <!-- AUTO SLIDING PROMO BAR -->
+      <div class="promo-slider">
+        <div class="promo-track" id="promo-slider-track">
+          <!-- Slides loaded via JS -->
+        </div>
+      </div>
+
+      <!-- BODY CONTENT -->
+      <div class="kiosk-body">
+        <!-- Category Sidebar -->
+        <aside class="category-sidebar" id="category-sidebar-btns">
+          <!-- Buttons rendered via JS -->
+        </aside>
+
+        <!-- Center Catalog Area -->
+        <main class="catalog-container">
+          <!-- Interactive Search Bar -->
+          <div class="search-panel">
+            <span class="material-icons-round text-slate-400">search</span>
+            <input
+              type="text"
+              id="kiosk-search-input"
+              class="search-input"
+              placeholder="Cari nama produk di sini (Sentuh untuk mengetik)..."
+              readonly
+            />
+          </div>
+
+          <!-- Product Catalog Grid -->
+          <div class="products-grid" id="products-catalog-grid">
+            <!-- Products loaded via JS -->
+          </div>
+        </main>
+
+        <!-- Right Sidebar (Precise Locator & Map) -->
+        <aside class="locator-sidebar">
+          <div class="locator-header">
+            <h3>Denah Lorong Ritel</h3>
+          </div>
+
+          <!-- Denah Toko Grid -->
+          <div class="store-minimap" id="kiosk-store-map">
+            <div class="map-exit">Kasir / Pintu Keluar</div>
+            <!-- Aisle grids loaded dynamically -->
+          </div>
+
+          <!-- Selected Item Map Info -->
+          <div class="selected-info-card">
+            <div class="info-header">
+              <span
+                class="material-icons-round text-3xl"
+                style="color: var(--color-accent)"
+                id="locator-info-icon"
+                >place</span
+              >
+              <div class="info-title">
+                <h4 id="locator-info-name">Pilih Barang</h4>
+                <p id="locator-info-category">
+                  Silakan pilih barang untuk melacak lokasi
+                </p>
+              </div>
+            </div>
+            <div class="info-meta">
+              <div class="meta-box">
+                <span>Lorong</span>
+                <strong id="locator-info-aisle">-</strong>
+              </div>
+              <div class="meta-box">
+                <span>Nomor Rak</span>
+                <strong id="locator-info-shelf">-</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Call Staff Help Button -->
+          <button class="help-action-btn" onclick="triggerCallStaff()">
+            <span class="material-icons-round">notifications_active</span>
+            Panggil Asisten Toko ke Sini
+          </button>
+        </aside>
+      </div>
+
+      <!-- TOUCH OPTIMIZED VIRTUAL KEYBOARD -->
+      <div class="keyboard-overlay" id="virtual-keyboard">
+        <div class="keyboard-row">
+          <button class="key-btn" onclick="typeChar('Q')">Q</button>
+          <button class="key-btn" onclick="typeChar('W')">W</button>
+          <button class="key-btn" onclick="typeChar('E')">E</button>
+          <button class="key-btn" onclick="typeChar('R')">R</button>
+          <button class="key-btn" onclick="typeChar('T')">T</button>
+          <button class="key-btn" onclick="typeChar('Y')">Y</button>
+          <button class="key-btn" onclick="typeChar('U')">U</button>
+          <button class="key-btn" onclick="typeChar('I')">I</button>
+          <button class="key-btn" onclick="typeChar('O')">O</button>
+          <button class="key-btn" onclick="typeChar('P')">P</button>
+        </div>
+        <div class="keyboard-row">
+          <button class="key-btn" onclick="typeChar('A')">A</button>
+          <button class="key-btn" onclick="typeChar('S')">S</button>
+          <button class="key-btn" onclick="typeChar('D')">D</button>
+          <button class="key-btn" onclick="typeChar('F')">F</button>
+          <button class="key-btn" onclick="typeChar('G')">G</button>
+          <button class="key-btn" onclick="typeChar('H')">H</button>
+          <button class="key-btn" onclick="typeChar('J')">J</button>
+          <button class="key-btn" onclick="typeChar('K')">K</button>
+          <button class="key-btn" onclick="typeChar('L')">L</button>
+        </div>
+        <div class="keyboard-row">
+          <button class="key-btn col-span-2" onclick="typeBackspace()">
+            <span class="material-icons-round">backspace</span>
+          </button>
+          <button class="key-btn" onclick="typeChar('Z')">Z</button>
+          <button class="key-btn" onclick="typeChar('X')">X</button>
+          <button class="key-btn" onclick="typeChar('C')">C</button>
+          <button class="key-btn" onclick="typeChar('V')">V</button>
+          <button class="key-btn" onclick="typeChar('B')">B</button>
+          <button class="key-btn" onclick="typeChar('N')">N</button>
+          <button class="key-btn" onclick="typeChar('M')">M</button>
+          <button class="key-btn col-span-2" onclick="closeKeyboard()">
+            <span class="material-icons-round">keyboard_hide</span>
+          </button>
+        </div>
+        <div class="keyboard-row">
+          <button class="key-btn spacebar" onclick="typeChar(' ')">
+            SPACE
+          </button>
+          <button
+            class="key-btn col-span-2"
+            style="
+              background-color: var(--color-accent);
+              color: var(--color-dark);
+            "
+            onclick="clearSearchInput()"
+          >
+            CLEAR
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CAMERA SCANNER MODAL OVERLAY -->
+    <div class="camera-overlay" id="camera-modal">
+      <div class="camera-card">
+        <div
+          class="modal-header"
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 12px;
+          "
+        >
+          <h3
+            style="
+              font-weight: 800;
+              font-size: 1rem;
+              color: var(--color-dark);
+              display: flex;
+              align-items: center;
+              gap: 8px;
+            "
+          >
+            <span class="material-icons-round text-teal-600"
+              >center_focus_strong</span
+            >
+            Scanner Deteksi Visual Barang
+          </h3>
+          <button
+            onclick="closeCameraScanner()"
+            style="
+              background: none;
+              border: none;
+              cursor: pointer;
+              color: #94a3b8;
+            "
+          >
+            <span class="material-icons-round">close</span>
+          </button>
+        </div>
+
+        <p style="font-size: 0.75rem; color: #64748b; font-weight: 600">
+          Pegang dan hadapkan visual kemasan produk Anda ke kamera untuk melacak
+          lokasinya secara otomatis pada sistem.
+        </p>
+
+        <!-- Real Web Camera Viewport / Simulator Fallback -->
+        <div class="camera-viewport">
+          <video id="camera-video" autoplay playsinline></video>
+          <div class="scanning-laser"></div>
+          <div
+            id="camera-fallback"
+            style="
+              position: absolute;
+              color: white;
+              font-size: 0.8rem;
+              font-weight: 700;
+              text-align: center;
+              padding: 16px;
+            "
+          >
+            <span
+              class="material-icons-round text-3xl block mb-2 text-slate-400"
+              >videocam_off</span
+            >
+            Mengaktifkan Sensor Kamera...
+          </div>
+        </div>
+
+        <!-- Demo Mock Scanner Selector -->
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <label
+            style="
+              font-size: 0.7rem;
+              font-weight: 800;
+              text-transform: uppercase;
+              color: #64748b;
+            "
+            >Simulasi Gambar yang dideteksi Kamera</label
+          >
+          <select id="demo-scan-item" class="scanner-demo-select">
+            <!-- Loaded via JS dynamically -->
+          </select>
+        </div>
+
+        <button
+          onclick="executeFakeScan()"
+          style="
+            width: 100%;
+            background-color: var(--color-accent);
+            color: var(--color-dark);
+            border: none;
+            font-weight: 800;
+            font-size: 0.85rem;
+            padding: 14px;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+          "
+        >
+          <span class="material-icons-round">qr_code_scanner</span> Pindai
+          Kemasan / Gambar Barang
+        </button>
+      </div>
+    </div>
+
+    <!-- CUSTOM TOAST DIALOG SYSTEM -->
+    <div class="toast-kiosk" id="system-toast">
+      <span class="material-icons-round" id="toast-icon">notifications</span>
+      <span id="toast-message">Menghubungkan asisten...</span>
+    </div>
+
+    <script src="js/app.js"></script>
+  </body>
+</html>
